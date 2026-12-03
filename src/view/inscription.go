@@ -2,9 +2,8 @@ package view
 
 import (
 	"bytes"
-	"image/color"
-
 	"encoding/json"
+	"image/color"
 	"net/http"
 
 	"fyne.io/fyne/v2"
@@ -13,15 +12,15 @@ import (
 	"fyne.io/fyne/v2/widget"
 )
 
-func Inscription() fyne.CanvasObject {
+func Inscription(win fyne.Window) fyne.CanvasObject {
 	signup := canvas.NewText("S'inscrire", color.White)
 	signup.TextSize = 22
 
 	username := widget.NewEntry()
-	username.SetPlaceHolder("")
+	username.SetPlaceHolder("E-mail")
 
-	password := widget.NewEntry()
-	password.SetPlaceHolder("")
+	password := widget.NewPasswordEntry()
+	password.SetPlaceHolder("Mot de passe")
 
 	username_title := canvas.NewText("Nom d'utilisateur :", color.White)
 	username_title.TextSize = 20
@@ -36,7 +35,6 @@ func Inscription() fyne.CanvasObject {
 		}
 
 		jsonData, _ := json.Marshal(user)
-
 		resp, err := http.Post(
 			"http://localhost:5000/api/utilisateur/create",
 			"application/json",
@@ -47,6 +45,10 @@ func Inscription() fyne.CanvasObject {
 		}
 
 		defer resp.Body.Close()
+
+		if resp.StatusCode >= 200 && resp.StatusCode < 300 {
+			win.SetContent(Home())
+		}
 	})
 
 	form := container.NewVBox(

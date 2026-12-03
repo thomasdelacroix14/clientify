@@ -14,9 +14,9 @@ func Connexion() fyne.CanvasObject {
 	signin.TextSize = 22
 
 	username := widget.NewEntry()
-	username.SetPlaceHolder("")
+	username.SetPlaceHolder("E-mail")
 
-	password := widget.NewEntry()
+	password := widget.NewPasswordEntry()
 	password.SetPlaceHolder("")
 
 	username_title := canvas.NewText("Nom d'utilisateur :", color.White)

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\src\controller\UtilisateurController.cs" />
+    <Compile Include="..\src\service\UtilisateurService.cs" />
+    <Compile Include="..\src\model\Utilisateur.cs" />
+    <Compile Include="..\src\model\Database\Database.cs" />
+    <Compile Include="..\Config\ConfigLoader.cs" />
+    <Compile Include="..\security\PasswordEncoder.cs" />
+    <Compile Include="..\Config\DatabaseConfig.cs" />
+</ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Npgsql" Version="11.0.0" />
+  </ItemGroup>
+
+</Project>

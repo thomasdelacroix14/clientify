@@ -1,4 +1,4 @@
-namespace client.src.model
+namespace clientify.src.model
 {
     public class Utilisateur
     {

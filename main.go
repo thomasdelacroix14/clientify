@@ -13,13 +13,13 @@ import (
 )
 
 func main() {
-	application := app.New()
+	application := app.NewWithID("com.clientify.app")
 	win := application.NewWindow("Clientify")
 	title := canvas.NewText("Bienvenue sur Clientify, le gestionnaire de client et de commande.", color.White)
 	title.TextSize = 24
 
 	signup_btn := widget.NewButton("S'inscrire", func() {
-		win.SetContent(view.Inscription())
+		win.SetContent(view.Inscription(win))
 
 	})
 

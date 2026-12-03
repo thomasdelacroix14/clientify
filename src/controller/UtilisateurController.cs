@@ -1,3 +1,7 @@
+using Microsoft.AspNetCore.Mvc;
+using clientify.src.model;
+using clientify.src.service;
+
 [ApiController]
 [Route("api/[controller]")]
 public class UtilisateurController : ControllerBase
@@ -5,16 +9,16 @@ public class UtilisateurController : ControllerBase
     private readonly UtilisateurService utilisateurService = new UtilisateurService();
 
     [HttpPost("create")]
-    public ActionResult<Utilisateur> CreateUser([FromBody] Utilisateur user)
+    public ActionResult<Utilisateur> CreateUser(Utilisateur user)
     {
-       var new_user =  utilisateurService.Save(user);
-       return Ok(new_user);
+        var new_user =  utilisateurService.CreateUser(user);
+        return Ok(new_user);
     }
 
     [HttpDelete("{id}")]
     public IActionResult DeleteUserById(long id)
     {
-        utilisateurService.Delete(id);
+        utilisateurService.DeleteUserById(id);
         return NoContent();
     }
 }
