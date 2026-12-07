@@ -15,6 +15,13 @@ public class UtilisateurController : ControllerBase
         return Ok(new_user);
     }
 
+    [HttpPost("login")]
+    public ActionResult<Utilisateur> Login(Utilisateur user)
+    {
+        var login_user = utilisateurService.Login(user);
+        return Ok(login_user);
+    }
+
     [HttpDelete("{id}")]
     public IActionResult DeleteUserById(long id)
     {

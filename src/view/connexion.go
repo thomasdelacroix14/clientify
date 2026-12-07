@@ -1,7 +1,10 @@
 package view
 
 import (
+	"bytes"
+	"encoding/json"
 	"image/color"
+	"net/http"
 
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/canvas"
@@ -9,7 +12,7 @@ import (
 	"fyne.io/fyne/v2/widget"
 )
 
-func Connexion() fyne.CanvasObject {
+func Connexion(win fyne.Window) fyne.CanvasObject {
 	signin := canvas.NewText("Se connecter", color.White)
 	signin.TextSize = 22
 
@@ -17,7 +20,7 @@ func Connexion() fyne.CanvasObject {
 	username.SetPlaceHolder("E-mail")
 
 	password := widget.NewPasswordEntry()
-	password.SetPlaceHolder("")
+	password.SetPlaceHolder("Mot de passe")
 
 	username_title := canvas.NewText("Nom d'utilisateur :", color.White)
 	username_title.TextSize = 20
@@ -26,7 +29,26 @@ func Connexion() fyne.CanvasObject {
 	password_title.TextSize = 20
 
 	button := widget.NewButton("Valider", func() {
+		user := map[string]string{
+			"email":    username.Text,
+			"password": password.Text,
+		}
 
+		jsonData, _ := json.Marshal(user)
+		resp, err := http.Post(
+			"http://localhost:5000/api/utilisateur/login",
+			"application/json",
+			bytes.NewBuffer(jsonData),
+		)
+		if err != nil {
+			return
+		}
+
+		defer resp.Body.Close()
+
+		if resp.StatusCode >= 200 && resp.StatusCode < 300 {
+			win.SetContent(Home())
+		}
 	})
 
 	form := container.NewVBox(

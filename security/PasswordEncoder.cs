@@ -11,8 +11,6 @@ public class PasswordEncoder
         return _hasher.HashPassword(null, password);
     }
 
-    public string Decode(string password){return null;}
-
     public bool Verify(string hashedPassword, string plainPassword)
     {
         var result = _hasher.VerifyHashedPassword(null, hashedPassword, plainPassword);

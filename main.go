@@ -24,7 +24,7 @@ func main() {
 	})
 
 	signin_btn := widget.NewButton("Se connecter", func() {
-		win.SetContent(view.Connexion())
+		win.SetContent(view.Connexion(win))
 	})
 
 	text := canvas.NewText("Déjà inscrit, connectez-vous.", color.White)
