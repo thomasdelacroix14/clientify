@@ -1,6 +1,8 @@
 package main
 
 import (
+	_ "embed"
+
 	"clientify/src/view"
 	"image/color"
 
@@ -12,11 +14,22 @@ import (
 	"fyne.io/fyne/v2/widget"
 )
 
+//go:embed icon/icon.png
+var icon_bytes []byte
+
 func main() {
 	application := app.NewWithID("com.clientify.app")
 	win := application.NewWindow("Clientify")
 	title := canvas.NewText("Bienvenue sur Clientify, le gestionnaire de client et de commande.", color.White)
 	title.TextSize = 24
+
+	icon := fyne.NewStaticResource("icon.png", icon_bytes)
+	application.SetIcon(icon)
+	win.SetIcon(icon)
+
+	img := canvas.NewImageFromResource(icon)
+	img.FillMode = canvas.ImageFillContain
+	img.SetMinSize(fyne.NewSize(128, 128))
 
 	signup_btn := widget.NewButton("S'inscrire", func() {
 		win.SetContent(view.Inscription(win))
