@@ -6,5 +6,5 @@ import (
 )
 
 func Show_list_commands() fyne.CanvasObject {
-	return Layout(widget.NewLabel("Gestion des commandes"))
+	return widget.NewLabel("Gestion des commandes")
 }

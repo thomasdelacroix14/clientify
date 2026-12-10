@@ -6,5 +6,5 @@ import (
 )
 
 func Show_stocks() fyne.CanvasObject {
-	return Layout(widget.NewLabel("Gestion des stocks"))
+	return widget.NewLabel("Gestion des stocks")
 }

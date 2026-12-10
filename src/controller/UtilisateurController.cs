@@ -16,9 +16,14 @@ public class UtilisateurController : ControllerBase
     }
 
     [HttpPost("login")]
-    public ActionResult<Utilisateur> Login(Utilisateur user)
+    public async Task<ActionResult<Utilisateur>> Login(Utilisateur user)
     {
-        var login_user = utilisateurService.Login(user);
+        var login_user = await utilisateurService.Login(user);
+        if (login_user == null)
+    {
+        return Unauthorized(new { message = "Identifiants invalides" });
+    }
+
         return Ok(login_user);
     }
 

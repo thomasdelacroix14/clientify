@@ -9,6 +9,7 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/canvas"
 	"fyne.io/fyne/v2/container"
+	"fyne.io/fyne/v2/dialog"
 	"fyne.io/fyne/v2/widget"
 )
 
@@ -28,7 +29,7 @@ func Inscription(win fyne.Window) fyne.CanvasObject {
 	password_title := canvas.NewText("Mot de passe :", color.White)
 	password_title.TextSize = 20
 
-	button := widget.NewButton("Valider", func() {
+	button := widget.NewButton("S'inscrire", func() {
 		user := map[string]string{
 			"email":    username.Text,
 			"password": password.Text,
@@ -44,11 +45,13 @@ func Inscription(win fyne.Window) fyne.CanvasObject {
 			return
 		}
 
-		defer resp.Body.Close()
-
 		if resp.StatusCode >= 200 && resp.StatusCode < 300 {
-			win.SetContent(Home())
+			win.SetContent(Connexion(win))
+		} else {
+			dialog.ShowInformation("Inscription", "Erreur lors de la création de votre compte.", win)
 		}
+
+		defer resp.Body.Close()
 	})
 
 	form := container.NewVBox(

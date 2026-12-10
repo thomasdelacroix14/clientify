@@ -10,7 +10,7 @@ namespace clientify.src.service
     public class UtilisateurService
     {
         private readonly Database database = new Database();
-        public Utilisateur CreateUser(Utilisateur user)
+        public Utilisateur? CreateUser(Utilisateur user)
         {
             var encoder = new PasswordEncoder();
             string hashed = encoder.Encode(user.Password);
@@ -23,16 +23,22 @@ namespace clientify.src.service
                 {
                     cmd.Parameters.AddWithValue("@Email", user.Email);
                     cmd.Parameters.AddWithValue("@Password", hashed);
-                    cmd.ExecuteNonQuery();
+                    var result = cmd.ExecuteScalar();
+
+                    if (result == null || result == DBNull.Value)
+                    {
+                        return null;
+                    }
+
+                    long id = Convert.ToInt64(result);
+                    return new Utilisateur(id, user.Email, hashed);
                 }
             }
-            return null;
         }
 
         public async Task<Utilisateur?> Login(Utilisateur user)
         {
             var encoder = new PasswordEncoder();
-            string hashed = encoder.Encode(user.Password);
             long id = 0;
             string email = string.Empty;
             string password = string.Empty;
@@ -55,7 +61,8 @@ namespace clientify.src.service
                 password = reader.GetString(reader.GetOrdinal("password"));
             }
 
-            if(user.Email == email && hashed == password){
+            bool verified = encoder.Verify(password, user.Password);
+            if(user.Email == email && verified){
                 return new Utilisateur(id, email, password);
             }
             else{

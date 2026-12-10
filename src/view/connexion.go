@@ -9,6 +9,8 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/canvas"
 	"fyne.io/fyne/v2/container"
+	"fyne.io/fyne/v2/dialog"
+
 	"fyne.io/fyne/v2/widget"
 )
 
@@ -28,7 +30,7 @@ func Connexion(win fyne.Window) fyne.CanvasObject {
 	password_title := canvas.NewText("Mot de passe :", color.White)
 	password_title.TextSize = 20
 
-	button := widget.NewButton("Valider", func() {
+	button := widget.NewButton("Se connecter", func() {
 		user := map[string]string{
 			"email":    username.Text,
 			"password": password.Text,
@@ -44,11 +46,13 @@ func Connexion(win fyne.Window) fyne.CanvasObject {
 			return
 		}
 
-		defer resp.Body.Close()
-
 		if resp.StatusCode >= 200 && resp.StatusCode < 300 {
-			win.SetContent(Home())
+			win.SetContent(Layout(Home()))
+		} else {
+			dialog.ShowInformation("Connexion", "Email ou mot de passe incorrect.", win)
 		}
+
+		defer resp.Body.Close()
 	})
 
 	form := container.NewVBox(

@@ -13,9 +13,7 @@ import (
 func Layout(content fyne.CanvasObject) fyne.CanvasObject {
 	bg := canvas.NewRectangle(color.NRGBA{R: 70, G: 70, B: 70, A: 255})
 
-	var connected_user string
 	var auth_btn *widget.Button
-	var refresh_btn func()
 
 	type nav_item struct {
 		key   string
@@ -48,36 +46,33 @@ func Layout(content fyne.CanvasObject) fyne.CanvasObject {
 
 	tabs_box := container.NewHBox()
 	var rebuild_tabs func()
+	active_key := "home"
+
+	content_container := container.NewStack(content)
 
 	rebuild_tabs = func() {
 		tabs_box.Objects = nil
 		for _, it := range items {
 			current := it
 			btn := widget.NewButton(current.label, func() {
-
+				active_key = current.key
+				content_container.RemoveAll()
+				content_container.Add(current.page())
+				content_container.Refresh()
 				rebuild_tabs()
 			})
+
+			if current.key == active_key {
+				btn.Importance = widget.HighImportance
+			} else {
+				btn.Importance = widget.MediumImportance
+			}
+
 			tabs_box.Add(btn)
 		}
 		tabs_box.Refresh()
 	}
 	rebuild_tabs()
-
-	refresh_btn = func() {
-		if connected_user != "" {
-			auth_btn.SetText(connected_user)
-			auth_btn.OnTapped = func() {
-				connected_user = ""
-				refresh_btn()
-			}
-		} else {
-			auth_btn.SetText("Connexion")
-			connected_user = ""
-			refresh_btn()
-		}
-		auth_btn.Refresh()
-
-	}
 
 	auth_btn = widget.NewButton("Connexion", nil)
 
@@ -92,7 +87,7 @@ func Layout(content fyne.CanvasObject) fyne.CanvasObject {
 	band := canvas.NewRectangle(color.NRGBA{R: 32, G: 36, B: 44, A: 255})
 	band.SetMinSize(fyne.NewSize(50, 100))
 	navbar := container.NewStack(band, row)
-	main_layout := container.NewBorder(navbar, nil, nil, nil, content)
+	main_layout := container.NewBorder(navbar, nil, nil, nil, content_container)
 
 	return container.NewStack(bg, main_layout)
 }

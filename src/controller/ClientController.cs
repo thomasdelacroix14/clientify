@@ -3,19 +3,23 @@ using clientify.src.model;
 using clientify.src.service;
 
 
-public class ClientController{
+[ApiController]
+[Route("api/[controller]")]
+public class ClientController : ControllerBase{
     private readonly ClientService clientService = new ClientService();
     public IEnumerable<Client> GetAllClients(){
-        return clientService.FindAll();
+        return null;
     }
 
-    public Client GetClientByLastname(){return;}
-
-    public Client CreateClient(){
-        return clientService.Save();
+    [HttpPost("create")]
+    public ActionResult<Client> CreateClient(Client client){
+        var new_client = clientService.CreateClient(client);
+        return Ok(new_client);
     }
 
-    public void DeleteClientById(long id){
-        return clientService.Delete(client);
+    [HttpDelete("{id}")]
+    public ActionResult DeleteClientById(long id){
+        clientService.DeleteById(id);
+        return NoContent();
     }
 }
