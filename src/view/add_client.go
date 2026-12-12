@@ -75,7 +75,7 @@ func Add_client() fyne.CanvasObject {
 		defer resp.Body.Close()
 
 		if resp.StatusCode >= 200 && resp.StatusCode < 300 {
-
+			Show_list_clients()
 		}
 	})
 
@@ -98,5 +98,5 @@ func Add_client() fyne.CanvasObject {
 		button,
 	)
 
-	return Layout(container.NewCenter(form))
+	return container.NewCenter(form)
 }

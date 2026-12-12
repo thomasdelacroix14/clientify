@@ -28,20 +28,18 @@ namespace clientify.src.service
             return null;
         }
 
+        public Client FindAll()
+        {
+            using(var conn = database.GetConnection())
+            {
+                string query = "SELECT * FROM Client ORDER BY id_client";
+
+                using(NpgsqlCommand cmd = new NpgsqlCommand(query, conn)){return null;}
+            }
+        }
+
         public void DeleteById(long id){return;}
 
-        public Client UpdateClientNumero(string numero){return null;}
-
-        public Client UpdateClientAddress(string adresse){return null;}
-
-        public Client UpdateClientCity(string ville){return null;}
-
-        public Client UpdateClientCodePostal(int code_postal){return null;}
-
-        public Client UpdateClientEmail(string email){return null;}
-
-        public Client FindByLastname(){return null;}
-
-        public Client FindAll(){return null;}
+        public Client UpdateClient(Client client){return null;}
     }
 }

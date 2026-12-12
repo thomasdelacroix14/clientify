@@ -20,7 +20,7 @@ var icon_bytes []byte
 func main() {
 	application := app.NewWithID("com.clientify.app")
 	win := application.NewWindow("Clientify")
-	title := canvas.NewText("Bienvenue sur Clientify, le gestionnaire de client et de commande.", color.White)
+	title := canvas.NewText("Bienvenue sur Clientify, le gestionnaire multi-tâche.", color.White)
 	title.TextSize = 24
 
 	icon := fyne.NewStaticResource("icon.png", icon_bytes)

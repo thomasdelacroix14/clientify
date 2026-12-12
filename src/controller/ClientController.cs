@@ -7,8 +7,11 @@ using clientify.src.service;
 [Route("api/[controller]")]
 public class ClientController : ControllerBase{
     private readonly ClientService clientService = new ClientService();
-    public IEnumerable<Client> GetAllClients(){
-        return null;
+
+    [HttpGet("get")]
+    public ActionResult GetAllClients(){
+        clientService.FindAll();
+        return NoContent();
     }
 
     [HttpPost("create")]
