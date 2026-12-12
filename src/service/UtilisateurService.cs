@@ -70,7 +70,27 @@ namespace clientify.src.service
             } 
         }
 
-        public Utilisateur getUtilisateur(){return null;}
+        public async Task<Utilisateur> GetUtilisateur(Utilisateur user){
+            string email = string.Empty;
+
+            using(var conn = database.GetConnection())
+            {
+                string query = "SELECT email FROM Utilisateur WHERE email = @email";
+
+                NpgsqlCommand cmd = new NpgsqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@email", user.Email);
+
+                await using var reader = await cmd.ExecuteReaderAsync();
+                if (!await reader.ReadAsync())
+                {
+                    return null;
+                }
+
+                email = reader.GetString(reader.GetOrdinal("email"));
+
+                return null;
+            }
+        }
 
         public void DeleteUserById(long id)
         {
@@ -83,6 +103,26 @@ namespace clientify.src.service
                     cmd.Parameters.AddWithValue("@Id", id);
                     cmd.ExecuteNonQuery();
                 }
+            }
+        }
+
+        public Utilisateur UpdatePasswordForgotten(Utilisateur user)
+        {
+            var encoder = new PasswordEncoder();
+            Console.WriteLine(user.Password);
+            string hashed = encoder.Encode(user.Password);
+
+            using(var conn = database.GetConnection())
+            {
+                string query = "UPDATE Utilisateur SET password = @password WHERE email = @email RETURNING id_user";
+
+                NpgsqlCommand cmd = new NpgsqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@email", user.Email);
+                cmd.Parameters.AddWithValue("@password", hashed);
+                var result = cmd.ExecuteScalar();
+
+                long id = Convert.ToInt64(result);
+                return new Utilisateur(id, user.Email, hashed);
             }
         }
     }

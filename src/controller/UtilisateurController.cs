@@ -27,10 +27,24 @@ public class UtilisateurController : ControllerBase
         return Ok(login_user);
     }
 
+    [HttpGet("get")]
+    public async Task<ActionResult<Utilisateur>> GetUtilisateur(Utilisateur user)
+    {
+        var user_info = await utilisateurService.GetUtilisateur(user);
+        return Ok(user_info);
+    }
+
     [HttpDelete("{id}")]
     public IActionResult DeleteUserById(long id)
     {
         utilisateurService.DeleteUserById(id);
         return NoContent();
+    }
+
+    [HttpPatch("update")]
+    public ActionResult<Utilisateur> UpdatePasswordForgotten(Utilisateur user)
+    {
+        var update_password = utilisateurService.UpdatePasswordForgotten(user);
+        return Ok(update_password);
     }
 }

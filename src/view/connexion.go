@@ -55,6 +55,10 @@ func Connexion(win fyne.Window) fyne.CanvasObject {
 		defer resp.Body.Close()
 	})
 
+	button_mdp := widget.NewButton("Mot de passe oublié", func() {
+		win.SetContent(Mdp_oublie(win))
+	})
+
 	form := container.NewVBox(
 		signin,
 		username_title,
@@ -62,6 +66,7 @@ func Connexion(win fyne.Window) fyne.CanvasObject {
 		password_title,
 		password,
 		button,
+		button_mdp,
 	)
 
 	return container.NewCenter(form)

@@ -22,10 +22,17 @@ namespace clientify.src.service
                     cmd.Parameters.AddWithValue("@Adresse", client.Adresse);
                     cmd.Parameters.AddWithValue("@Ville", client.Ville);
                     cmd.Parameters.AddWithValue("@CodePostal", client.Code_postal);
-                    cmd.ExecuteScalar();
+                    var result = cmd.ExecuteScalar();
+
+                    if (result == null || result == DBNull.Value)
+                    {
+                        return null;
+                    }
+
+                    long id = Convert.ToInt64(result)
+;                    return new Client(id, client.Nom, client.Prenom, client.Numero, client.Email, client.Adresse, client.Ville, client.Code_postal);
                 }
             }
-            return null;
         }
 
         public Client FindAll()
