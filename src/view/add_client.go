@@ -9,6 +9,8 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/canvas"
 	"fyne.io/fyne/v2/container"
+	"fyne.io/fyne/v2/dialog"
+	"fyne.io/fyne/v2/layout"
 	"fyne.io/fyne/v2/widget"
 )
 
@@ -51,6 +53,18 @@ func Add_client() fyne.CanvasObject {
 	cp := widget.NewEntry()
 	cp.SetPlaceHolder("")
 
+	content := container.NewStack()
+
+	back := widget.NewButton("Retour", func() {
+		fyne.Do(func() {
+			view := Show_list_clients()
+			content.Objects = []fyne.CanvasObject{view}
+			content.Refresh()
+		})
+	})
+
+	title := container.NewHBox(add_client_title, layout.NewSpacer(), back)
+
 	button := widget.NewButton("Ajouter un client", func() {
 		client := map[string]string{
 			"nom":         lastname.Text,
@@ -75,12 +89,18 @@ func Add_client() fyne.CanvasObject {
 		defer resp.Body.Close()
 
 		if resp.StatusCode >= 200 && resp.StatusCode < 300 {
-			Show_list_clients()
+			fyne.Do(func() {
+				view := Show_list_clients()
+				content.Objects = []fyne.CanvasObject{view}
+				content.Refresh()
+			})
+		} else {
+			dialog.ShowInformation("Ajout client", "Erreur lors de la création du client.", nil)
 		}
 	})
 
 	form := container.NewVBox(
-		add_client_title,
+		title,
 		lastname_title,
 		lastname,
 		firstname_title,
@@ -98,5 +118,8 @@ func Add_client() fyne.CanvasObject {
 		button,
 	)
 
-	return container.NewCenter(form)
+	tab := container.New(layout.NewCustomPaddedLayout(20, 20, 400, 400), form)
+	content.Objects = []fyne.CanvasObject{tab}
+
+	return content
 }

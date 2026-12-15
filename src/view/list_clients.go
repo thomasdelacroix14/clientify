@@ -1,7 +1,9 @@
 package view
 
 import (
+	"encoding/json"
 	"image/color"
+	"io"
 	"net/http"
 
 	"fyne.io/fyne/v2"
@@ -12,6 +14,7 @@ import (
 )
 
 type Client struct {
+	Id          int    `json:"id"`
 	Nom         string `json:"nom"`
 	Prenom      string `json:"prenom"`
 	Numero      string `json:"numero"`
@@ -29,11 +32,28 @@ func loadTable(clients *[]Client, table *widget.Table, status *widget.Label) {
 			fyne.Do(func() {
 				status.SetText("Erreur : " + err.Error())
 			})
+			return
 		}
 
 		defer resp.Body.Close()
 
+		body, err := io.ReadAll(resp.Body)
+		if err != nil {
+			fyne.Do(func() {
+				status.SetText("Erreur lecture : " + err.Error())
+			})
+			return
+		}
+
 		var fetched []Client
+		err = json.Unmarshal(body, &fetched)
+		if err != nil {
+			fyne.Do(func() {
+				status.SetText("Erreur JSON : " + err.Error())
+			})
+			return
+		}
+
 		fyne.Do(func() {
 			*clients = fetched
 			table.Refresh()
@@ -45,8 +65,12 @@ func Show_list_clients() fyne.CanvasObject {
 	title := canvas.NewText("Gestion des clients", color.White)
 	title.TextSize = 24
 
+	content := container.NewStack()
 	add := widget.NewButton("Ajouter un client", func() {
-		println("ok")
+		content.Objects = []fyne.CanvasObject{
+			Add_client(),
+		}
+		content.Refresh()
 	})
 
 	head := container.NewHBox(container.NewCenter(title), layout.NewSpacer(), container.NewCenter(add))
@@ -59,10 +83,16 @@ func Show_list_clients() fyne.CanvasObject {
 			return len(clients) + 1, len(headers)
 		},
 		func() fyne.CanvasObject {
-			return widget.NewLabel("")
+			label := widget.NewLabel("")
+			link := widget.NewHyperlink("Voir", nil)
+			link.Hide()
+
+			return container.NewStack(label, link)
 		},
 		func(id widget.TableCellID, obj fyne.CanvasObject) {
-			label := obj.(*widget.Label)
+			cell := obj.(*fyne.Container)
+			label := cell.Objects[0].(*widget.Label)
+			client_link := cell.Objects[1].(*widget.Hyperlink)
 
 			if id.Row == 0 {
 				label.SetText(headers[id.Col])
@@ -72,6 +102,21 @@ func Show_list_clients() fyne.CanvasObject {
 			}
 
 			client := clients[id.Row-1]
+
+			if id.Col == 7 {
+				client_link.SetText("Voir")
+				client_link.Alignment = fyne.TextAlignCenter
+				label.Hide()
+				client_link.OnTapped = func() {
+					content.Objects = []fyne.CanvasObject{Show_info_client(client)}
+					content.Refresh()
+				}
+				client_link.Show()
+				return
+			}
+
+			client_link.Hide()
+			label.Show()
 			switch id.Col {
 			case 0:
 				label.SetText(client.Nom)
@@ -88,6 +133,8 @@ func Show_list_clients() fyne.CanvasObject {
 			case 6:
 				label.SetText(client.Adresse)
 			}
+			label.Alignment = fyne.TextAlignCenter
+			label.Refresh()
 		},
 	)
 
@@ -119,5 +166,7 @@ func Show_list_clients() fyne.CanvasObject {
 
 	form := container.NewBorder(header, nil, nil, nil, table_area)
 
-	return container.New(layout.NewCustomPaddedLayout(100, 75, 75, 100), form)
+	content.Objects = []fyne.CanvasObject{form}
+
+	return container.New(layout.NewCustomPaddedLayout(100, 100, 75, 75), content)
 }

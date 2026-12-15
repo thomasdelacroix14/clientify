@@ -28,9 +28,13 @@ public class UtilisateurController : ControllerBase
     }
 
     [HttpGet("get")]
-    public async Task<ActionResult<Utilisateur>> GetUtilisateur(Utilisateur user)
+    public async Task<ActionResult<Utilisateur>> GetUtilisateur([FromQuery] string email)
     {
-        var user_info = await utilisateurService.GetUtilisateur(user);
+        var user_info = await utilisateurService.GetUtilisateur(email);
+        if (user_info == null)
+        {
+            return NotFound();
+        }
         return Ok(user_info);
     }
 

@@ -10,8 +10,12 @@ public class ClientController : ControllerBase{
 
     [HttpGet("get")]
     public ActionResult GetAllClients(){
-        clientService.FindAll();
-        return NoContent();
+        var clients = clientService.FindAll();
+        if (clients == null)
+        {
+           return NoContent(); 
+        }
+        return Ok(clients);
     }
 
     [HttpPost("create")]
@@ -25,4 +29,11 @@ public class ClientController : ControllerBase{
         clientService.DeleteById(id);
         return NoContent();
     }
-}
+
+    [HttpPut("update")]
+    public ActionResult<Client> UpdateClient(Client client)
+    {
+        var update_client = clientService.UpdateClient(client);
+        return Ok(update_client);
+    }
+}   

@@ -70,15 +70,13 @@ namespace clientify.src.service
             } 
         }
 
-        public async Task<Utilisateur> GetUtilisateur(Utilisateur user){
-            string email = string.Empty;
-
+        public async Task<Utilisateur?> GetUtilisateur(string email){
             using(var conn = database.GetConnection())
             {
-                string query = "SELECT email FROM Utilisateur WHERE email = @email";
+                string query = "SELECT * FROM Utilisateur WHERE email = @email";
 
                 NpgsqlCommand cmd = new NpgsqlCommand(query, conn);
-                cmd.Parameters.AddWithValue("@email", user.Email);
+                cmd.Parameters.AddWithValue("@email", email);
 
                 await using var reader = await cmd.ExecuteReaderAsync();
                 if (!await reader.ReadAsync())
@@ -86,9 +84,11 @@ namespace clientify.src.service
                     return null;
                 }
 
-                email = reader.GetString(reader.GetOrdinal("email"));
+                long id = reader.GetInt64(reader.GetOrdinal("id_user"));
+                string email_found = reader.GetString(reader.GetOrdinal("email"));
+                string password = reader.GetString(reader.GetOrdinal("password"));
 
-                return null;
+                return new Utilisateur(id, email_found, password);
             }
         }
 
@@ -109,7 +109,6 @@ namespace clientify.src.service
         public Utilisateur UpdatePasswordForgotten(Utilisateur user)
         {
             var encoder = new PasswordEncoder();
-            Console.WriteLine(user.Password);
             string hashed = encoder.Encode(user.Password);
 
             using(var conn = database.GetConnection())

@@ -42,6 +42,21 @@ func Layout(content fyne.CanvasObject) fyne.CanvasObject {
 			label: "Stocks",
 			page:  func() fyne.CanvasObject { return Show_stocks() },
 		},
+		{
+			key:   "fournisseurs",
+			label: "Fournisseur",
+			page:  func() fyne.CanvasObject { return Show_list_fournisseurs() },
+		},
+		{
+			key:   "tresorerie",
+			label: "Trésorerie",
+			page:  func() fyne.CanvasObject { return Show_stocks() },
+		},
+		{
+			key:   "tab_de_bord",
+			label: "Tableau de bord",
+			page:  func() fyne.CanvasObject { return Show_stocks() },
+		},
 	}
 
 	tabs_box := container.NewHBox()
@@ -74,7 +89,13 @@ func Layout(content fyne.CanvasObject) fyne.CanvasObject {
 	}
 	rebuild_tabs()
 
-	auth_btn = widget.NewButton("Connexion", nil)
+	auth_btn = widget.NewButton("Profil", func() {
+		fyne.Do(func() {
+			view := Show_profile()
+			content_container.Objects = []fyne.CanvasObject{view}
+			content_container.Refresh()
+		})
+	})
 
 	row := container.NewPadded(
 		container.NewHBox(

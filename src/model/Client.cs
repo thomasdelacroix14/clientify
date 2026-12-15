@@ -7,9 +7,9 @@ namespace clientify.src.model{
         public string Email{get; set;}
         public string Adresse{get; set;}
         public string Ville{get; set;}
-        public int Code_postal{get; set;}
+        public string Code_postal{get; set;}
 
-        public Client(long id, string nom, string prenom, string numero, string email, string adresse, string ville, int code_postal){
+        public Client(long id, string nom, string prenom, string numero, string email, string adresse, string ville, string code_postal){
             Id = id;
             Nom = nom;
             Prenom = prenom;
