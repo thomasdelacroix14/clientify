@@ -1,7 +1,9 @@
 package view
 
 import (
+	"encoding/json"
 	"image/color"
+	"io"
 	"net/http"
 
 	"fyne.io/fyne/v2"
@@ -21,7 +23,7 @@ type Commande struct {
 	TVA      string `json:"tva"`
 }
 
-func loadTableCommand(clients *[]Commande, table *widget.Table, status *widget.Label) {
+func loadTableCommand(commands *[]Commande, table *widget.Table, status *widget.Label) {
 	go func() {
 		resp, err := http.Get("http://localhost:5000/api/commande/get")
 
@@ -33,9 +35,25 @@ func loadTableCommand(clients *[]Commande, table *widget.Table, status *widget.L
 
 		defer resp.Body.Close()
 
+		body, err := io.ReadAll(resp.Body)
+		if err != nil {
+			fyne.Do(func() {
+				status.SetText("Erreur lecture : " + err.Error())
+			})
+			return
+		}
+
 		var fetched []Commande
+		err = json.Unmarshal(body, &fetched)
+		if err != nil {
+			fyne.Do(func() {
+				status.SetText("Erreur JSON : " + err.Error())
+			})
+			return
+		}
+
 		fyne.Do(func() {
-			*clients = fetched
+			*commands = fetched
 			table.Refresh()
 		})
 	}()
@@ -45,8 +63,12 @@ func Show_list_commands() fyne.CanvasObject {
 	title := canvas.NewText("Gestion des commandes", color.White)
 	title.TextSize = 24
 
+	content := container.NewStack()
 	add := widget.NewButton("Ajouter une commande", func() {
-		println("ok")
+		content.Objects = []fyne.CanvasObject{
+			Add_command(),
+		}
+		content.Refresh()
 	})
 
 	head := container.NewHBox(container.NewCenter(title), layout.NewSpacer(), container.NewCenter(add))
@@ -59,19 +81,44 @@ func Show_list_commands() fyne.CanvasObject {
 			return len(commandes) + 1, len(headers)
 		},
 		func() fyne.CanvasObject {
-			return widget.NewLabel("")
+			label := widget.NewLabel("")
+			link := widget.NewHyperlink("Voir", nil)
+			link.Hide()
+
+			return container.NewStack(label, link)
 		},
 		func(id widget.TableCellID, obj fyne.CanvasObject) {
-			label := obj.(*widget.Label)
+			cell := obj.(*fyne.Container)
+			label := cell.Objects[0].(*widget.Label)
+			command_link := cell.Objects[1].(*widget.Hyperlink)
+
+			label.Hide()
+			command_link.Hide()
 
 			if id.Row == 0 {
 				label.SetText(headers[id.Col])
+				label.Show()
 				label.Alignment = fyne.TextAlignCenter
 				label.Refresh()
 				return
 			}
 
+			if id.Col == 7 {
+				command_link.SetText("Voir")
+				command_link.Alignment = fyne.TextAlignCenter
+				label.Hide()
+				command_link.OnTapped = func() {
+					content.Objects = []fyne.CanvasObject{Show_info_command(command)}
+					content.Refresh()
+				}
+				command_link.Show()
+				return
+			}
+
 			commande := commandes[id.Row-1]
+
+			command_link.Hide()
+			label.Show()
 			switch id.Col {
 			case 0:
 				label.SetText(commande.Numero)
@@ -88,6 +135,8 @@ func Show_list_commands() fyne.CanvasObject {
 			case 6:
 				label.SetText(commande.Adresse)
 			}
+			label.Alignment = fyne.TextAlignCenter
+			label.Refresh()
 		},
 	)
 
@@ -119,5 +168,9 @@ func Show_list_commands() fyne.CanvasObject {
 
 	form := container.NewBorder(header, nil, nil, nil, table_area)
 
-	return container.New(layout.NewCustomPaddedLayout(100, 100, 75, 75), form)
+	page := container.New(layout.NewCustomPaddedLayout(100, 100, 75, 75), form)
+	content.Objects = []fyne.CanvasObject{page}
+	content.Refresh()
+
+	return content
 }

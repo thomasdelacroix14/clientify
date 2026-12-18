@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations.Schema;
 using clientify.src.model;
 using Npgsql;
 
@@ -66,7 +65,18 @@ namespace clientify.src.service
             }
         }
 
-        public void DeleteById(long id){return;}
+        public void DeleteById(long id){
+            using(var conn = database.GetConnection())
+            {
+                string query = "DELETE FROM Client where id_client = @Id";
+
+                using(NpgsqlCommand cmd = new NpgsqlCommand(query, conn))
+                {
+                    cmd.Parameters.AddWithValue("@Id", id);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
 
         public Client UpdateClient(Client client){
             using(var conn = database.GetConnection())

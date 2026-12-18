@@ -1,9 +1,8 @@
 package main
 
 import (
-	_ "embed"
-
 	"clientify/src/view"
+	_ "embed"
 	"image/color"
 
 	"fyne.io/fyne/v2"
@@ -14,7 +13,6 @@ import (
 	"fyne.io/fyne/v2/widget"
 )
 
-//go:embed icon/icon.png
 var icon_bytes []byte
 
 func main() {

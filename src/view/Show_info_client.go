@@ -3,6 +3,7 @@ package view
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"image/color"
 	"io"
 	"net/http"
@@ -133,37 +134,54 @@ func Show_info_client(client Client) fyne.CanvasObject {
 				content.Refresh()
 			})
 		} else {
-			dialog.ShowInformation("ModificationAjout client", "Erreur lors de la modification du client.", nil)
+			dialog.ShowInformation("Modification client", "Erreur lors de la modification du client.", nil)
 		}
 
 		defer resp.Body.Close()
 	})
 	delete_btn := widget.NewButton("Supprimer", func() {
+		url := fmt.Sprintf("http://localhost:5000/api/client/delete/%d", client.Id)
+		req, err := http.NewRequest(http.MethodDelete, url, nil)
 
+		if err != nil {
+			return
+		}
+
+		req.Header.Set("Content-Type", "application/json")
+		resp, err := http.DefaultClient.Do(req)
+
+		if resp.StatusCode >= 200 && resp.StatusCode < 300 {
+			fyne.Do(func() {
+				view := Show_list_clients()
+				content.Objects = []fyne.CanvasObject{view}
+				content.Refresh()
+			})
+		} else {
+			dialog.ShowInformation("Suppression client", "Erreur lors de la suppression du compte.", nil)
+		}
+
+		defer resp.Body.Close()
 	})
 
 	buttons := container.NewHBox(edit_btn, layout.NewSpacer(), delete_btn)
 
+	grid := container.New(layout.NewFormLayout(),
+		lastname_title, lastname,
+		firstname_title, firstname,
+		numero_title, numero,
+		email_title, email,
+		address_title, address,
+		city_title, city,
+		cp_title, cp,
+	)
+
 	form := container.NewVBox(
 		title,
-		lastname_title,
-		lastname,
-		firstname_title,
-		firstname,
-		numero_title,
-		numero,
-		email_title,
-		email,
-		address_title,
-		address,
-		city_title,
-		city,
-		cp_title,
-		cp,
+		grid,
 		buttons,
 	)
 
-	tab := container.New(layout.NewCustomPaddedLayout(10, 10, 400, 400), form)
+	tab := container.New(layout.NewCustomPaddedLayout(100, 100, 300, 300), form)
 	content.Objects = []fyne.CanvasObject{tab}
 
 	return content

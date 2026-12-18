@@ -24,7 +24,7 @@ public class ClientController : ControllerBase{
         return Ok(new_client);
     }
 
-    [HttpDelete("{id}")]
+    [HttpDelete("delete/{id}")]
     public ActionResult DeleteClientById(long id){
         clientService.DeleteById(id);
         return NoContent();

@@ -54,7 +54,6 @@ func Add_client() fyne.CanvasObject {
 	cp.SetPlaceHolder("")
 
 	content := container.NewStack()
-
 	back := widget.NewButton("Retour", func() {
 		fyne.Do(func() {
 			view := Show_list_clients()
@@ -99,27 +98,25 @@ func Add_client() fyne.CanvasObject {
 		}
 	})
 
+	grid := container.New(layout.NewFormLayout(),
+		lastname_title, lastname,
+		firstname_title, firstname,
+		numero_title, numero,
+		email_title, email,
+		address_title, address,
+		city_title, city,
+		cp_title, cp,
+	)
+
 	form := container.NewVBox(
 		title,
-		lastname_title,
-		lastname,
-		firstname_title,
-		firstname,
-		numero_title,
-		numero,
-		email_title,
-		email,
-		address_title,
-		address,
-		city_title,
-		city,
-		cp_title,
-		cp,
+		grid,
 		button,
 	)
 
-	tab := container.New(layout.NewCustomPaddedLayout(20, 20, 400, 400), form)
+	tab := container.New(layout.NewCustomPaddedLayout(100, 100, 300, 300), form)
 	content.Objects = []fyne.CanvasObject{tab}
+	content.Refresh()
 
 	return content
 }

@@ -94,8 +94,12 @@ func Show_list_clients() fyne.CanvasObject {
 			label := cell.Objects[0].(*widget.Label)
 			client_link := cell.Objects[1].(*widget.Hyperlink)
 
+			label.Hide()
+			client_link.Hide()
+
 			if id.Row == 0 {
 				label.SetText(headers[id.Col])
+				label.Show()
 				label.Alignment = fyne.TextAlignCenter
 				label.Refresh()
 				return
@@ -166,7 +170,9 @@ func Show_list_clients() fyne.CanvasObject {
 
 	form := container.NewBorder(header, nil, nil, nil, table_area)
 
-	content.Objects = []fyne.CanvasObject{form}
+	page := container.New(layout.NewCustomPaddedLayout(100, 100, 75, 75), form)
+	content.Objects = []fyne.CanvasObject{page}
+	content.Refresh()
 
-	return container.New(layout.NewCustomPaddedLayout(100, 100, 75, 75), content)
+	return content
 }
