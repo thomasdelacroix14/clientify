@@ -1,11 +1,15 @@
 package view
 
 import (
+	"bytes"
+	"encoding/json"
 	"image/color"
+	"net/http"
 
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/canvas"
 	"fyne.io/fyne/v2/container"
+	"fyne.io/fyne/v2/dialog"
 	"fyne.io/fyne/v2/layout"
 	"fyne.io/fyne/v2/widget"
 )
@@ -44,10 +48,20 @@ func Add_command() fyne.CanvasObject {
 	nom := widget.NewEntry()
 	nom.SetPlaceHolder("")
 
-	adresse_title := canvas.NewText("Adresse :", color.White)
+	adresse_title := canvas.NewText("Adresse livraison :", color.White)
 	adresse_title.TextSize = 20
 	adresse := widget.NewEntry()
 	adresse.SetPlaceHolder("")
+
+	ville_title := canvas.NewText("Ville :", color.White)
+	ville_title.TextSize = 20
+	ville := widget.NewEntry()
+	ville.SetPlaceHolder("")
+
+	cp_title := canvas.NewText("Code postal :", color.White)
+	adresse_title.TextSize = 20
+	cp := widget.NewEntry()
+	cp.SetPlaceHolder("")
 
 	date_title := canvas.NewText("Date :", color.White)
 	date_title.TextSize = 20
@@ -65,7 +79,42 @@ func Add_command() fyne.CanvasObject {
 
 	title := container.NewHBox(add_command_title, layout.NewSpacer(), back)
 
-	add_button := widget.NewButton("Ajouter une commande", func() {})
+	add_button := widget.NewButton("Ajouter une commande", func() {
+		commande := map[string]string{
+			"numero":      numero.Text,
+			"produit":     produit.Text,
+			"quantite":    quantite.Text,
+			"tva":         tva.Text,
+			"prix":        prix.Text,
+			"nom":         nom.Text,
+			"adresse":     adresse.Text,
+			"ville":       ville.Text,
+			"code_postal": cp.Text,
+			"date":        date.Text,
+		}
+
+		jsonData, _ := json.Marshal(commande)
+		resp, err := http.Post(
+			"http://localhost:5000/api/commande/create",
+			"application/json",
+			bytes.NewBuffer(jsonData),
+		)
+		if err != nil {
+			return
+		}
+
+		defer resp.Body.Close()
+
+		if resp.StatusCode >= 200 && resp.StatusCode < 300 {
+			fyne.Do(func() {
+				view := Show_list_commands()
+				content.Objects = []fyne.CanvasObject{view}
+				content.Refresh()
+			})
+		} else {
+			dialog.ShowInformation("Ajout commande", "Erreur lors de la création de la commande.", nil)
+		}
+	})
 
 	grid := container.New(layout.NewFormLayout(),
 		numero_title, numero,
@@ -75,6 +124,8 @@ func Add_command() fyne.CanvasObject {
 		prix_title, prix,
 		nom_title, nom,
 		adresse_title, adresse,
+		ville_title, ville,
+		cp_title, cp,
 		date_title, date,
 	)
 

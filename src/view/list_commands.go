@@ -14,14 +14,17 @@ import (
 )
 
 type Commande struct {
-	Numero   string `json:"numero"`
-	Produit  string `json:"produit"`
-	Quantite string `json:"quantite"`
-	Prix     string `json:"Prix"`
-	Nom      string `json:"nom"`
-	Adresse  string `json:"adresse"`
-	TVA      string `json:"tva"`
-	Date     string `json:"date"`
+	Id          int    `json:"id"`
+	Numero      string `json:"numero"`
+	Produit     string `json:"produit"`
+	Quantite    string `json:"quantite"`
+	Prix        string `json:"prix"`
+	Nom         string `json:"nom"`
+	Adresse     string `json:"adresse"`
+	TVA         string `json:"tva"`
+	Ville       string `json:"ville"`
+	Code_postal string `json:"code_postal"`
+	Date        string `json:"date"`
 }
 
 func loadTableCommand(commands *[]Commande, table *widget.Table, status *widget.Label) {
@@ -32,6 +35,7 @@ func loadTableCommand(commands *[]Commande, table *widget.Table, status *widget.
 			fyne.Do(func() {
 				status.SetText("Erreur : " + err.Error())
 			})
+			return
 		}
 
 		defer resp.Body.Close()
@@ -75,7 +79,7 @@ func Show_list_commands() fyne.CanvasObject {
 	head := container.NewHBox(container.NewCenter(title), layout.NewSpacer(), container.NewCenter(add))
 
 	var commandes []Commande
-	headers := []string{"N° commande", "Produit", "Quantité", "TVA", "Prix", "Nom commande", "Adresse livraison", "Date", "Action"}
+	headers := []string{"N° commande", "Produit", "Quantité", "TVA", "Prix", "Nom commande", "Adresse livraison", "Ville", "Code postal", "Date", "Action"}
 	status := widget.NewLabel("")
 	table := widget.NewTable(
 		func() (int, int) {
@@ -106,7 +110,7 @@ func Show_list_commands() fyne.CanvasObject {
 
 			commande := commandes[id.Row-1]
 
-			if id.Col == 8 {
+			if id.Col == 10 {
 				command_link.SetText("Voir")
 				command_link.Alignment = fyne.TextAlignCenter
 				label.Hide()
@@ -136,6 +140,10 @@ func Show_list_commands() fyne.CanvasObject {
 			case 6:
 				label.SetText(commande.Adresse)
 			case 7:
+				label.SetText(commande.Ville)
+			case 8:
+				label.SetText(commande.Code_postal)
+			case 9:
 				label.SetText(commande.Date)
 			}
 			label.Alignment = fyne.TextAlignCenter
@@ -152,6 +160,8 @@ func Show_list_commands() fyne.CanvasObject {
 	table.SetColumnWidth(6, 200)
 	table.SetColumnWidth(7, 200)
 	table.SetColumnWidth(8, 200)
+	table.SetColumnWidth(9, 200)
+	table.SetColumnWidth(10, 200)
 
 	table.SetRowHeight(0, 44)
 	for i := 1; i <= len(commandes); i++ {

@@ -6,10 +6,10 @@ using System.Threading.Tasks.Dataflow;
 
 [ApiController]
 [Route("api/[controller]")]
-public class CommandController : ControllerBase{
+public class CommandeController : ControllerBase{
     private readonly CommandeService commandService = new CommandeService();
 
-    [httpGet("get")]
+    [HttpGet("get")]
     public ActionResult getAllCommands()
     {
         var commands = commandService.FindAll();
@@ -22,7 +22,7 @@ public class CommandController : ControllerBase{
 
     [HttpPost("create")]
     public ActionResult<Commande> CreateCommand(Commande command){
-        var new_command = commandService.CreateCommand(client);
+        var new_command = commandService.CreateCommand(command);
         return Ok(new_command);
     }
 }

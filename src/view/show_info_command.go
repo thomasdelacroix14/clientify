@@ -88,6 +88,16 @@ func Show_info_command(commande Commande) fyne.CanvasObject {
 	adresse := widget.NewEntry()
 	adresse.SetText(commande.Adresse)
 
+	ville_title := canvas.NewText("Ville : ", color.White)
+	ville_title.TextSize = 20
+	ville := widget.NewEntry()
+	ville.SetText(commande.Ville)
+
+	cp_title := canvas.NewText("Code postal : ", color.White)
+	cp_title.TextSize = 20
+	cp := widget.NewEntry()
+	cp.SetText(commande.Code_postal)
+
 	date_title := canvas.NewText("Date : ", color.White)
 	date_title.TextSize = 20
 	date := widget.NewEntry()
@@ -96,7 +106,7 @@ func Show_info_command(commande Commande) fyne.CanvasObject {
 	content := container.NewStack()
 	back := widget.NewButton("Retour", func() {
 		fyne.Do(func() {
-			view := Show_list_clients()
+			view := Show_list_commands()
 			content.Objects = []fyne.CanvasObject{view}
 			content.Refresh()
 		})
@@ -117,7 +127,9 @@ func Show_info_command(commande Commande) fyne.CanvasObject {
 		tva_title, tva,
 		prix_title, prix,
 		nom_title, nom,
-		adresse_title, adresse_title,
+		adresse_title, adresse,
+		ville_title, ville,
+		cp_title, cp,
 		date_title, date,
 	)
 

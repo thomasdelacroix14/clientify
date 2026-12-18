@@ -13,8 +13,8 @@
     <Compile Include="..\src\model\Client.cs"/>
     <Compile Include="..\src\controller\ClientController.cs" />
     <Compile Include="..\src\service\ClientService.cs" />
-    <Compile Include="..\src\service\CommandService.cs" />
-    <Compile Include="..\src\controller\CommandController.cs" />
+    <Compile Include="..\src\service\CommandeService.cs" />
+    <Compile Include="..\src\controller\CommandeController.cs" />
     <Compile Include="..\src\model\Commande.cs"/>
     <Compile Include="..\src\model\Database\Database.cs" />
     <Compile Include="..\Config\ConfigLoader.cs" />
