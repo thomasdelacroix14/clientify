@@ -21,6 +21,7 @@ type Commande struct {
 	Nom      string `json:"nom"`
 	Adresse  string `json:"adresse"`
 	TVA      string `json:"tva"`
+	Date     string `json:"date"`
 }
 
 func loadTableCommand(commands *[]Commande, table *widget.Table, status *widget.Label) {
@@ -74,7 +75,7 @@ func Show_list_commands() fyne.CanvasObject {
 	head := container.NewHBox(container.NewCenter(title), layout.NewSpacer(), container.NewCenter(add))
 
 	var commandes []Commande
-	headers := []string{"N° commande", "Produit", "Quantité", "TVA", "Prix", "Nom commande", "Adresse livraison", "Action"}
+	headers := []string{"N° commande", "Produit", "Quantité", "TVA", "Prix", "Nom commande", "Adresse livraison", "Date", "Action"}
 	status := widget.NewLabel("")
 	table := widget.NewTable(
 		func() (int, int) {
@@ -103,19 +104,19 @@ func Show_list_commands() fyne.CanvasObject {
 				return
 			}
 
-			if id.Col == 7 {
+			commande := commandes[id.Row-1]
+
+			if id.Col == 8 {
 				command_link.SetText("Voir")
 				command_link.Alignment = fyne.TextAlignCenter
 				label.Hide()
 				command_link.OnTapped = func() {
-					content.Objects = []fyne.CanvasObject{Show_info_command(command)}
+					content.Objects = []fyne.CanvasObject{Show_info_command(commande)}
 					content.Refresh()
 				}
 				command_link.Show()
 				return
 			}
-
-			commande := commandes[id.Row-1]
 
 			command_link.Hide()
 			label.Show()
@@ -134,6 +135,8 @@ func Show_list_commands() fyne.CanvasObject {
 				label.SetText(commande.Nom)
 			case 6:
 				label.SetText(commande.Adresse)
+			case 7:
+				label.SetText(commande.Date)
 			}
 			label.Alignment = fyne.TextAlignCenter
 			label.Refresh()
