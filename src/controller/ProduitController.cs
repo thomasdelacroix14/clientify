@@ -20,8 +20,8 @@ public class ProduitController : ControllerBase{
     }
 
     [HttpPost("create")]
-    public ActionResult<Produit> CreateProduct(Produitt product){
-        var new_product = Service.CreateClient(product);
+    public ActionResult<Produit> CreateProduct(Produit product){
+        var new_product = productService.CreateProduct(product);
         return Ok(new_product);
     }
 

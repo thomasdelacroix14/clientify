@@ -13,12 +13,13 @@ import (
 	"fyne.io/fyne/v2/widget"
 )
 
-type Stock struct {
-	Produit  string `json:"produit"`
-	Quantite string `json:"quantite"`
+type Produit struct {
+	Nom             string `json:"produit"`
+	Quantite        int64  `json:"quantite"`
+	Nom_fournisseur string `json:"nom_fournisseur"`
 }
 
-func loadTableStock(products *[]Product, table *widget.Table, status *widget.Label) {
+func loadTableStock(products *[]Produit, table *widget.Table, status *widget.Label) {
 	go func() {
 		resp, err := http.Get("http://localhost:5000/api/stock/get")
 
@@ -39,7 +40,7 @@ func loadTableStock(products *[]Product, table *widget.Table, status *widget.Lab
 			return
 		}
 
-		var fetched []Product
+		var fetched []Produit
 		err = json.Unmarshal(body, &fetched)
 		if err != nil {
 			fyne.Do(func() {
@@ -69,7 +70,7 @@ func Show_stocks() fyne.CanvasObject {
 
 	head := container.NewHBox(container.NewCenter(title), layout.NewSpacer(), container.NewCenter(add))
 
-	var products []Product
+	var products []Produit
 	headers := []string{"Produit", "Quantité", "Fournisseur", "Etat", "Action"}
 	status := widget.NewLabel("")
 	table := widget.NewTable(
