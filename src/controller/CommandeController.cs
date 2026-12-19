@@ -25,4 +25,10 @@ public class CommandeController : ControllerBase{
         var new_command = commandService.CreateCommand(command);
         return Ok(new_command);
     }
+
+    [HttpDelete("delete/{id}")]
+    public ActionResult DeleteCommandById(long id){
+        commandService.DeleteById(id);
+        return NoContent();
+    }
 }

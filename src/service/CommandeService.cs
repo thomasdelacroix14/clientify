@@ -70,5 +70,18 @@ namespace clientify.src.service
                 }
             }
         }
+
+        public void DeleteById(long id){
+            using(var conn = database.GetConnection())
+            {
+                string query = "DELETE FROM Commande where id_command = @Id";
+
+                using(NpgsqlCommand cmd = new NpgsqlCommand(query, conn))
+                {
+                    cmd.Parameters.AddWithValue("@Id", id);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
     }
 }

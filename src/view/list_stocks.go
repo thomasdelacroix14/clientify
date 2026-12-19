@@ -1,7 +1,9 @@
 package view
 
 import (
+	"encoding/json"
 	"image/color"
+	"io"
 	"net/http"
 
 	"fyne.io/fyne/v2"
@@ -16,7 +18,7 @@ type Stock struct {
 	Quantite string `json:"quantite"`
 }
 
-func loadTableStock(stocks *[]Stock, table *widget.Table, status *widget.Label) {
+func loadTableStock(products *[]Product, table *widget.Table, status *widget.Label) {
 	go func() {
 		resp, err := http.Get("http://localhost:5000/api/stock/get")
 
@@ -24,13 +26,30 @@ func loadTableStock(stocks *[]Stock, table *widget.Table, status *widget.Label) 
 			fyne.Do(func() {
 				status.SetText("Erreur : " + err.Error())
 			})
+			return
 		}
 
 		defer resp.Body.Close()
 
-		var fetched []Stock
+		body, err := io.ReadAll(resp.Body)
+		if err != nil {
+			fyne.Do(func() {
+				status.SetText("Erreur lecture : " + err.Error())
+			})
+			return
+		}
+
+		var fetched []Product
+		err = json.Unmarshal(body, &fetched)
+		if err != nil {
+			fyne.Do(func() {
+				status.SetText("Erreur JSON : " + err.Error())
+			})
+			return
+		}
+
 		fyne.Do(func() {
-			*stocks = fetched
+			*&products = fetched
 			table.Refresh()
 		})
 	}()
@@ -40,38 +59,77 @@ func Show_stocks() fyne.CanvasObject {
 	title := canvas.NewText("Gestion des stocks", color.White)
 	title.TextSize = 24
 
+	content := container.NewStack()
 	add := widget.NewButton("Ajouter un produit", func() {
-		println("ok")
+		content.Objects = []fyne.CanvasObject{
+			Add_product(),
+		}
+		content.Refresh()
 	})
 
 	head := container.NewHBox(container.NewCenter(title), layout.NewSpacer(), container.NewCenter(add))
 
-	var stocks []Stock
-	headers := []string{"Produit", "Quantité", "Etat"}
+	var products []Product
+	headers := []string{"Produit", "Quantité", "Fournisseur", "Etat", "Action"}
 	status := widget.NewLabel("")
 	table := widget.NewTable(
 		func() (int, int) {
-			return len(stocks) + 1, len(headers)
+			return len(products) + 1, len(headers)
 		},
 		func() fyne.CanvasObject {
-			return widget.NewLabel("")
+			label := widget.NewLabel("")
+			link := widget.NewHyperlink("Voir", nil)
+			link.Hide()
+
+			return container.NewStack(label, link)
 		},
 		func(id widget.TableCellID, obj fyne.CanvasObject) {
-			label := obj.(*widget.Label)
+			cell := obj.(*fyne.Container)
+			label := cell.Objects[0].(*widget.Label)
+			stock_link := cell.Objects[1].(*widget.Hyperlink)
 
 			if id.Row == 0 {
 				label.SetText(headers[id.Col])
+				label.Show()
 				label.Alignment = fyne.TextAlignCenter
 				label.Refresh()
 				return
 			}
 
-			stock := stocks[id.Row-1]
+			produit := products[id.Row-1]
+
+			if id.Col == 3 {
+				if produit.Quantite >= 50 {
+					label.SetText("Suffisant")
+				} else if produit.Quantite > 20 && produit.Quantite < 50 {
+					label.SetText("Attention")
+				} else {
+					label.SetText("A réapprovisionner")
+				}
+			}
+
+			if id.Col == 4 {
+				stock_link.SetText("Voir")
+				stock_link.Alignment = fyne.TextAlignCenter
+				label.Hide()
+				stock_link.OnTapped = func() {
+					content.Objects = []fyne.CanvasObject{Show_info_stock(produit)}
+					content.Refresh()
+				}
+				stock_link.Show()
+				return
+			}
+
+			stock_link.Hide()
+			label.Show()
+
 			switch id.Col {
 			case 0:
-				label.SetText(stock.Produit)
+				label.SetText(produit.Nom)
 			case 1:
-				label.SetText(stock.Quantite)
+				label.SetText(produit.Quantite)
+			case 2:
+				label.SetText(produit.Nom_fournisseur)
 			}
 		},
 	)
@@ -79,13 +137,15 @@ func Show_stocks() fyne.CanvasObject {
 	table.SetColumnWidth(0, 200)
 	table.SetColumnWidth(1, 200)
 	table.SetColumnWidth(2, 200)
+	table.SetColumnWidth(4, 200)
+	table.SetColumnWidth(5, 200)
 
 	table.SetRowHeight(0, 44)
-	for i := 1; i <= len(stocks); i++ {
+	for i := 1; i <= len(products); i++ {
 		table.SetRowHeight(i, 36)
 	}
 
-	loadTableStock(&stocks, table, status)
+	loadTableStock(&products, table, status)
 
 	border := canvas.NewRectangle(color.Transparent)
 	border.StrokeColor = color.NRGBA{R: 0, G: 0, B: 0, A: 255}

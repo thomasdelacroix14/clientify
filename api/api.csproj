@@ -16,6 +16,9 @@
     <Compile Include="..\src\service\CommandeService.cs" />
     <Compile Include="..\src\controller\CommandeController.cs" />
     <Compile Include="..\src\model\Commande.cs"/>
+    <Compile Include="..\src\model\Produit.cs"/>
+    <Compile Include="..\src\controller\ProduitController.cs" />
+    <Compile Include="..\src\service\ProduitService.cs" />
     <Compile Include="..\src\model\Database\Database.cs" />
     <Compile Include="..\Config\ConfigLoader.cs" />
     <Compile Include="..\security\PasswordEncoder.cs" />

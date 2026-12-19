@@ -2,6 +2,7 @@ package view
 
 import (
 	"encoding/json"
+	"fmt"
 	"image/color"
 	"io"
 	"net/http"
@@ -9,6 +10,7 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/canvas"
 	"fyne.io/fyne/v2/container"
+	"fyne.io/fyne/v2/dialog"
 	"fyne.io/fyne/v2/layout"
 	"fyne.io/fyne/v2/widget"
 )
@@ -116,7 +118,29 @@ func Show_info_command(commande Commande) fyne.CanvasObject {
 
 	export_btn := widget.NewButton("Exporter en PDF", func() {})
 
-	delete_btn := widget.NewButton("Supprimer", func() {})
+	delete_btn := widget.NewButton("Supprimer", func() {
+		url := fmt.Sprintf("http://localhost:5000/api/commande/delete/%d", commande.Id)
+		req, err := http.NewRequest(http.MethodDelete, url, nil)
+
+		if err != nil {
+			return
+		}
+
+		req.Header.Set("Content-Type", "application/json")
+		resp, err := http.DefaultClient.Do(req)
+
+		if resp.StatusCode >= 200 && resp.StatusCode < 300 {
+			fyne.Do(func() {
+				view := Show_list_commands()
+				content.Objects = []fyne.CanvasObject{view}
+				content.Refresh()
+			})
+		} else {
+			dialog.ShowInformation("Suppression commande", "Erreur lors de la suppression de la commande.", nil)
+		}
+
+		defer resp.Body.Close()
+	})
 
 	buttons := container.NewHBox(export_btn, layout.NewSpacer(), delete_btn)
 
