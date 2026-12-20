@@ -5,6 +5,7 @@ import (
 	"image/color"
 	"io"
 	"net/http"
+	"strconv"
 
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/canvas"
@@ -14,14 +15,15 @@ import (
 )
 
 type Produit struct {
-	Nom             string `json:"produit"`
-	Quantite        int64  `json:"quantite"`
+	Id              int    `json:"id"`
+	Nom             string `json:"nom"`
+	Quantite        int    `json:"quantite"`
 	Nom_fournisseur string `json:"nom_fournisseur"`
 }
 
 func loadTableStock(products *[]Produit, table *widget.Table, status *widget.Label) {
 	go func() {
-		resp, err := http.Get("http://localhost:5000/api/stock/get")
+		resp, err := http.Get("http://localhost:5000/api/produit/get")
 
 		if err != nil {
 			fyne.Do(func() {
@@ -50,7 +52,7 @@ func loadTableStock(products *[]Produit, table *widget.Table, status *widget.Lab
 		}
 
 		fyne.Do(func() {
-			*&products = fetched
+			*products = fetched
 			table.Refresh()
 		})
 	}()
@@ -102,7 +104,7 @@ func Show_stocks() fyne.CanvasObject {
 			if id.Col == 3 {
 				if produit.Quantite >= 50 {
 					label.SetText("Suffisant")
-				} else if produit.Quantite > 20 && produit.Quantite < 50 {
+				} else if produit.Quantite >= 20 && produit.Quantite < 50 {
 					label.SetText("Attention")
 				} else {
 					label.SetText("A réapprovisionner")
@@ -128,18 +130,20 @@ func Show_stocks() fyne.CanvasObject {
 			case 0:
 				label.SetText(produit.Nom)
 			case 1:
-				label.SetText(produit.Quantite)
+				label.SetText(strconv.Itoa(produit.Quantite))
 			case 2:
 				label.SetText(produit.Nom_fournisseur)
 			}
+			label.Alignment = fyne.TextAlignCenter
+			label.Refresh()
 		},
 	)
 
 	table.SetColumnWidth(0, 200)
 	table.SetColumnWidth(1, 200)
 	table.SetColumnWidth(2, 200)
+	table.SetColumnWidth(3, 200)
 	table.SetColumnWidth(4, 200)
-	table.SetColumnWidth(5, 200)
 
 	table.SetRowHeight(0, 44)
 	for i := 1; i <= len(products); i++ {
@@ -159,5 +163,9 @@ func Show_stocks() fyne.CanvasObject {
 
 	form := container.NewBorder(header, nil, nil, nil, table_area)
 
-	return container.New(layout.NewCustomPaddedLayout(100, 100, 375, 375), form)
+	page := container.New(layout.NewCustomPaddedLayout(100, 100, 175, 175), form)
+	content.Objects = []fyne.CanvasObject{page}
+	content.Refresh()
+
+	return content
 }

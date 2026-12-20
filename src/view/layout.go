@@ -50,12 +50,12 @@ func Layout(content fyne.CanvasObject) fyne.CanvasObject {
 		{
 			key:   "tresorerie",
 			label: "Trésorerie",
-			page:  func() fyne.CanvasObject { return Show_stocks() },
+			page:  func() fyne.CanvasObject { return Show_treasury() },
 		},
 		{
 			key:   "tab_de_bord",
 			label: "Tableau de bord",
-			page:  func() fyne.CanvasObject { return Show_stocks() },
+			page:  func() fyne.CanvasObject { return Show_tdb() },
 		},
 	}
 
