@@ -116,7 +116,9 @@ func Show_info_command(commande Commande) fyne.CanvasObject {
 
 	title := container.NewHBox(view_command_title, layout.NewSpacer(), back)
 
-	export_btn := widget.NewButton("Exporter en PDF", func() {})
+	export_btn := widget.NewButton("Exporter en PDF", func() {
+
+	})
 
 	delete_btn := widget.NewButton("Supprimer", func() {
 		url := fmt.Sprintf("http://localhost:5000/api/commande/delete/%d", commande.Id)
